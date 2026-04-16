@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBCSC Attendance & Risk Tool</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111827;
+      --panel-2:#0f172a;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#0f172a;
+      --text-light:#e5e7eb;
+      --line:#e5e7eb;
+      --blue:#2563eb;
+      --blue-2:#dbeafe;
+      --green:#166534;
+      --green-bg:#dcfce7;
+      --amber:#92400e;
+      --amber-bg:#fef3c7;
+      --red:#991b1b;
+      --red-bg:#fee2e2;
+      --shadow:0 10px 30px rgba(2,6,23,.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37,99,235,.18), transparent 24%),
+        radial-gradient(circle at top right, rgba(15,23,42,.5), transparent 22%),
+        linear-gradient(180deg, #020617 0%, #0b1220 100%);
+      color:var(--text-light);
+    }
+
+    .shell{
+      max-width:1400px;
+      margin:0 auto;
+      padding:24px 18px 40px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg, rgba(37,99,235,.22), rgba(15,23,42,.9));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+      margin-bottom:18px;
+    }
+
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .eyebrow{
+      font-size:13px;
+      letter-spacing:.02em;
+      color:#bfdbfe;
+      margin-bottom:8px;
+    }
+
+    .title{
+      font-size:30px;
+      font-weight:800;
+      line-height:1.1;
+      margin-bottom:8px;
+    }
+
+    .subtitle{
+      color:#cbd5e1;
+      font-size:14px;
+      line-height:1.6;
+      max-width:780px;
+    }
+
+    .hero-right{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      border:1px solid rgba(255,255,255,.1);
+      background:rgba(255,255,255,.06);
+      color:#e2e8f0;
+    }
+
+    .pill.blue{
+      background:var(--blue-2);
+      color:var(--blue);
+      border:none;
+    }
+
+    .prototype{
+      margin-top:16px;
+      padding:12px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color:#dbeafe;
+      font-size:13px;
+    }
+
+    .nav{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:18px 0 20px;
+    }
+
+    .nav button{
+      background:rgba(255,255,255,.05);
+      color:#e5e7eb;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:12px 16px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:700;
+      transition:.18s ease;
+    }
+
+    .nav button:hover{
+      transform:translateY(-1px);
+      background:rgba(255,255,255,.08);
+    }
+
+    .nav button.active{
+      background:#ffffff;
+      color:#0f172a;
+      border-color:#ffffff;
+      box-shadow:var(--shadow);
+    }
+
+    .panel{display:none}
+    .panel.active{display:block}
+
+    .top-alert{
+      display:none;
+      margin-bottom:18px;
+      background:#fff7ed;
+      color:#9a3412;
+      border:1px solid #fed7aa;
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:14px;
+      line-height:1.5;
+      box-shadow:var(--shadow);
+    }
+
+    .grid{
+      display:grid;
+      gap:18px;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(5, 1fr);
+      gap:14px;
+    }
+
+    .card, .section-card, .metric-card{
+      background:var(--card);
+      color:var(--text);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(15,23,42,.06);
+    }
+
+    .metric-card{
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .metric-card::after{
+      content:"";
+      position:absolute;
+      right:-20px;
+      top:-20px;
+      width:90px;
+      height:90px;
+      border-radius:999px;
+      background:rgba(37,99,235,.08);
+    }
+
+    .metric-label{
+      color:#64748b;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:10px;
+      position:relative;
+      z-index:1;
+    }
+
+    .metric-value{
+      font-size:32px;
+      font-weight:800;
+      line-height:1;
+      position:relative;
+      z-index:1;
+    }
+
+    .metric-sub{
+      margin-top:10px;
+      color:#64748b;
+      font-size:12px;
+      position:relative;
+      z-index:1;
+    }
+
+    .good{color:var(--green)}
+    .warn{color:var(--amber)}
+    .danger{color:var(--red)}
+
+    .section-card{
+      padding:22px;
+    }
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:flex-start;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+
+    .section-title{
+      font-size:20px;
+      font-weight:800;
+      color:var(--text);
+    }
+
+    .section-desc{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:5px;
+      line-height:1.5;
+    }
+
+    .subpill{
+      padding:8px 12px;
+      font-size:12px;
+      border-radius:999px;
+      font-weight:700;
+      background:#eff6ff;
+      color:#1d4ed8;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+
+    th, td{
+      text-align:left;
+      padding:13px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align:middle;
+    }
+
+    th{
+      color:#64748b;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      font-weight:800;
+    }
+
+    tbody tr:hover{
+      background:#f8fafc;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:7px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .badge-ok{background:var(--green-bg);color:var(--green)}
+    .badge-warn{background:var(--amber-bg);color:var(--amber)}
+    .badge-danger{background:var(--red-bg);color:var(--red)}
+    .badge-info{background:var(--blue-2);color:var(--blue)}
+
+    .chart-wrap{
+      height:290px;
+      position:relative;
+    }
+
+    .forecast-chart-wrap{
+      height:340px;
+      position:relative;
+      margin-top:10px;
+    }
+
+    .form-grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      color:#64748b;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea{
+      width:100%;
+      border:1px solid #dbe2ea;
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:14px;
+      color:#0f172a;
+      background:#fff;
+      outline:none;
+    }
+
+    textarea{
+      min-height:96px;
+      resize:vertical;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color:#93c5fd;
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .action-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+
+    .action-btn{
+      border:none;
+      border-radius:14px;
+      padding:12px 16px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:800;
+      transition:.18s ease;
+    }
+
+    .action-btn:hover{transform:translateY(-1px)}
+    .action-btn.primary{background:var(--blue);color:#fff}
+    .action-btn.secondary{background:#fff;color:#0f172a;border:1px solid #dbe2ea}
+    .action-btn.warn{background:#f59e0b;color:#fff}
+    .action-btn.ghost{background:#eff6ff;color:#1d4ed8}
+
+    .chat-box{
+      min-height:72px;
+      margin-top:14px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:14px;
+      color:#334155;
+      line-height:1.6;
+      white-space:pre-wrap;
+    }
+
+    .helper{
+      font-size:12px;
+      color:#64748b;
+      margin-top:10px;
+    }
+
+    .calendar-grid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:7px;
+      margin-top:14px;
+    }
+
+    .day-header{
+      text-align:center;
+      font-size:12px;
+      font-weight:800;
+      color:#64748b;
+      padding:8px 0;
+    }
+
+    .day-box{
+      aspect-ratio:1;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:12px;
+      font-weight:800;
+      border:1px solid #eef2f7;
+    }
+
+    .present{background:#dcfce7;color:#166534}
+    .absent{background:#fee2e2;color:#991b1b}
+    .tardy{background:#fef3c7;color:#92400e}
+    .no-school{background:#e5e7eb;color:#6b7280}
+
+    .legend{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:16px;
+      font-size:12px;
+      color:#475569;
+    }
+
+    .legend-item{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .swatch{
+      width:12px;
+      height:12px;
+      border-radius:4px;
+    }
+
+    .filter-row{
+      display:grid;
+      grid-template-columns:1.5fr 1fr 1fr;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .forecast-summary{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .forecast-card{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      padding:16px;
+    }
+
+    .forecast-card .label{
+      color:#64748b;
+      font-size:12px;
+      font-weight:800;
+      text-transform:uppercase;
+      margin-bottom:8px;
+    }
+
+    .forecast-card .value{
+      font-size:24px;
+      font-weight:800;
+      color:#0f172a;
+      line-height:1.2;
+    }
+
+    .forecast-grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .forecast-school{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      padding:16px;
+    }
+
+    .forecast-school h4{
+      font-size:16px;
+      margin-bottom:8px;
+      color:#0f172a;
+    }
+
+    .forecast-school p{
+      font-size:13px;
+      color:#475569;
+      line-height:1.6;
+      margin-top:8px;
+    }
+
+    .risk-bar-wrap{
+      width:170px;
+      height:8px;
+      border-radius:999px;
+      background:#e5e7eb;
+      overflow:hidden;
+      margin-top:7px;
+    }
+
+    .risk-bar{
+      height:100%;
+      border-radius:999px;
+    }
+
+    .mini-note{
+      font-size:12px;
+      color:#64748b;
+      margin-top:6px;
+    }
+
+    .quick-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+    }
+
+    @media (max-width: 1100px){
+      .metrics,
+      .forecast-summary,
+      .forecast-grid,
+      .quick-grid,
+      .form-grid-2,
+      .filter-row{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 700px){
+      .shell{padding:16px 12px 28px}
+      .title{font-size:24px}
+      .nav button{width:100%}
+      table{font-size:13px}
+      th,td{padding:11px 8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">South Bend Community School Corporation — AI Attendance & Risk Management Tool</div>
+          <div class="title">SBCSC Attendance & Risk Tool</div>
+          <div class="subtitle">
+            Prototype decision-support environment for district attendance monitoring, risk forecasting, classroom workflows, and AI-assisted intervention planning.
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="pill blue">2025–26</div>
+          <div class="pill">Prototype</div>
+          <div class="pill">Demo Data</div>
+        </div>
+      </div>
+      <div class="prototype">
+        This prototype uses representative demo data and rule-based AI responses. It is designed to plug into real CSV or SIS/API data later with minimal UI changes.
+      </div>
+    </div>
+
+    <div id="topAlert" class="top-alert"></div>
+
+    <div class="nav">
+      <button class="active" onclick="showPanel(event,'dashboard')">District Overview</button>
+      <button onclick="showPanel(event,'attendance')">Mark Attendance</button>
+      <button onclick="showPanel(event,'students')">Student Records</button>
+      <button onclick="showPanel(event,'risk')">Closure Risk</button>
+      <button onclick="showPanel(event,'ai')">AI Insights</button>
+    </div>
+
+    <div id="panel-dashboard" class="panel active">
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">District Attendance</div>
+          <div class="metric-value good" id="districtAttendance">--</div>
+          <div class="metric-sub">Weighted across all schools</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">At-Risk Schools</div>
+          <div class="metric-value warn" id="atRiskSchools">--</div>
+          <div class="metric-sub">Below 85% threshold</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Students</div>
+          <div class="metric-value" id="totalStudents">--</div>
+          <div class="metric-sub">District enrollment</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Absent Today</div>
+          <div class="metric-value danger" id="absentToday">--</div>
+          <div class="metric-sub">Estimated daily absences</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Chronic Absent</div>
+          <div class="metric-value warn" id="chronicAbsent">--</div>
+          <div class="metric-sub">Sample risk indicator</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">School Status — <span id="asOfLabel">Loading...</span></div>
+            <div class="section-desc">Live summary of school-level attendance, risk, and review status.</div>
+          </div>
+          <div class="subpill">District View</div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>School</th>
+              <th>Enrollment</th>
+              <th>Present</th>
+              <th>Rate</th>
+              <th>Risk</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="schoolTable"></tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">7-Day Attendance Trend</div>
+            <div class="section-desc">District trend line with funding threshold reference.</div>
+          </div>
+          <div class="subpill">Trend Monitoring</div>
+        </div>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div id="panel-attendance" class="panel">
+      <div class="quick-grid">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Mark Attendance</div>
+              <div class="section-desc">Record classroom attendance and save/export the roster by school and date.</div>
+            </div>
+            <div class="subpill">Teacher Workflow</div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label>School</label>
+              <select id="att-school">
+                <option>Adams High School</option>
+                <option selected>Clay High School</option>
+                <option>Riley High School</option>
+                <option>Washington High School</option>
+                <option>Dickinson Fine Arts</option>
+                <option>Marquette Montessori</option>
+                <option>Muessel Elementary</option>
+                <option>Lincoln Elementary</option>
+                <option>Thomas Jefferson Middle</option>
+              </select>
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date" id="att-date" value="2025-04-10" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:14px;">
+            <div>
+              <label>Grade / Classroom</label>
+              <input type="text" placeholder="e.g. Grade 9 — Room 204" />
+            </div>
+            <div>
+              <label>Teacher</label>
+              <input type="text" placeholder="Teacher name" />
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="action-btn primary" onclick="markAll('Present')">Mark All Present</button>
+            <button class="action-btn warn" onclick="markAll('Absent')">Mark All Absent</button>
+            <button class="action-btn secondary" onclick="markAll('Tardy')">Mark All Tardy</button>
+          </div>
+
+          <div style="margin-top:16px; overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Student</th>
+                  <th>ID</th>
+                  <th>Status</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceRoster"></tbody>
+            </table>
+          </div>
+
+          <div class="action-row">
+            <button class="action-btn primary" onclick="saveAttendance()">Save Attendance</button>
+            <button class="action-btn secondary" onclick="loadSavedAttendance()">Load Saved Attendance</button>
+            <button class="action-btn secondary" onclick="exportAttendance()">Export to Excel</button>
+            <button class="action-btn ghost" onclick="analyzeClass()">AI Analyze Class</button>
+          </div>
+
+          <div id="classAI" class="chat-box">Use the actions above to save, reload, export, or analyze the classroom.</div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Monthly Calendar View</div>
+              <div class="section-desc">Quick visual on a selected student’s month-level attendance pattern.</div>
+            </div>
+            <div class="subpill">Student Lens</div>
+          </div>
+
+          <div style="max-width:280px;">
+            <label>Student</label>
+            <select id="calendarStudent" onchange="buildCalendar()">
+              <option>Aaliyah Johnson</option>
+              <option>Marcus Williams</option>
+              <option>Sofia Rodriguez</option>
+              <option>James Chen</option>
+              <option>Priya Patel</option>
+              <option>DeShawn Harris</option>
+              <option>Emma Martinez</option>
+              <option>Tyrese Brown</option>
+            </select>
+          </div>
+
+          <div class="calendar-grid" id="calendarGrid"></div>
+
+          <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background:#dcfce7"></span>Present</div>
+            <div class="legend-item"><span class="swatch" style="background:#fee2e2"></span>Absent</div>
+            <div class="legend-item"><span class="swatch" style="background:#fef3c7"></span>Tardy</div>
+            <div class="legend-item"><span class="swatch" style="background:#e5e7eb"></span>No School</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-students" class="panel">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Student Records</div>
+            <div class="section-desc">Search and filter sample students by school and risk level.</div>
+          </div>
+          <div class="subpill">Case Review</div>
+        </div>
+
+        <div class="filter-row">
+          <div><input type="text" id="searchInput" placeholder="Search by name or ID..." oninput="filterStudents()" /></div>
+          <div>
+            <select id="schoolFilter" onchange="filterStudents()">
+              <option value="">All Schools</option>
+              <option>Adams High School</option>
+              <option>Clay High School</option>
+              <option>Riley High School</option>
+              <option>Washington High School</option>
+              <option>Muessel Elementary</option>
+              <option>Lincoln Elementary</option>
+              <option>Thomas Jefferson Middle</option>
+            </select>
+          </div>
+          <div>
+            <select id="riskFilter" onchange="filterStudents()">
+              <option value="">All Risk</option>
+              <option>High Risk</option>
+              <option>Moderate</option>
+              <option>On Track</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>School</th>
+              <th>Attendance</th>
+              <th>Absences</th>
+              <th>Trend</th>
+              <th>Risk</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="studentList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panel-risk" class="panel">
+      <div class="section-card" style="background:#fff7ed;">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Indiana Closure Threshold</div>
+            <div class="section-desc">
+              Indiana does not mandate automatic closure at a specific attendance rate, but SBCSC policy and state funding formulas are affected when Average Daily Membership falls below 85%. Sustained attendance below 80% may trigger review.
+            </div>
+          </div>
+          <div class="subpill" style="background:#ffedd5;color:#9a3412;">Policy Context</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">AI Risk Forecast</div>
+            <div class="section-desc">Projected 30-day attendance outlook for highest-risk schools.</div>
+          </div>
+          <button class="action-btn secondary" onclick="runRiskForecast()">Generate 30-Day Risk Forecast ↗</button>
+        </div>
+
+        <div id="riskNarrative" class="chat-box"></div>
+        <div class="forecast-summary" id="forecastSummary"></div>
+        <div class="forecast-chart-wrap"><canvas id="riskForecastChart"></canvas></div>
+        <div class="forecast-grid" id="forecastSchoolCards"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Risk Assessment by School</div>
+            <div class="section-desc">Relative risk view across current school attendance levels.</div>
+          </div>
+          <div class="subpill">Prioritization</div>
+        </div>
+        <div id="riskSchoolList"></div>
+      </div>
+    </div>
+
+    <div id="panel-ai" class="panel">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Ask the AI Assistant</div>
+            <div class="section-desc">Use rule-based AI prompts to generate summaries, intervention ideas, and priority recommendations.</div>
+          </div>
+          <div class="subpill">Assistant</div>
+        </div>
+
+        <textarea id="aiQuestion" placeholder="Ask anything about attendance patterns, risk factors, or intervention strategies for SBCSC"></textarea>
+
+        <div class="action-row">
+          <button class="action-btn primary" onclick="askAI()">Ask AI ↗</button>
+          <button class="action-btn secondary" onclick="presetAI('Which schools should I prioritize this week?')">Priorities</button>
+          <button class="action-btn secondary" onclick="presetAI('Which students are at highest risk of chronic absenteeism?')">Chronic risk students</button>
+          <button class="action-btn secondary" onclick="presetAI('Summarize this week for leadership.')">Weekly summary</button>
+        </div>
+
+        <div id="aiResponse" class="chat-box">Ask for leadership summary, highest-risk schools, student chronic risk, or intervention recommendations.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    let trendChart, riskForecastChart;
+
+    const fallbackStudents = [
+      { id:"SB-10291", name:"Aaliyah Johnson", school:"Washington High School", rate:71.2, absences:28, trend:"↓", risk:"High Risk" },
+      { id:"SB-10834", name:"Marcus Williams", school:"Washington High School", rate:76.4, absences:23, trend:"→", risk:"High Risk" },
+      { id:"SB-11042", name:"Sofia Rodriguez", school:"Riley High School", rate:84.9, absences:15, trend:"↑", risk:"Moderate" },
+      { id:"SB-11208", name:"James Chen", school:"Adams High School", rate:96.1, absences:4, trend:"↑", risk:"On Track" },
+      { id:"SB-11390", name:"Priya Patel", school:"Marquette Montessori", rate:98.2, absences:2, trend:"→", risk:"On Track" },
+      { id:"SB-11451", name:"DeShawn Harris", school:"Washington High School", rate:68.0, absences:31, trend:"↓", risk:"High Risk" },
+      { id:"SB-11560", name:"Emma Martinez", school:"Clay High School", rate:91.3, absences:9, trend:"→", risk:"On Track" },
+      { id:"SB-11620", name:"Tyrese Brown", school:"Muessel Elementary", rate:82.1, absences:18, trend:"↓", risk:"Moderate" }
+    ];
+
+    const rosterStudents = [
+      "Aaliyah Johnson","Marcus Williams","Sofia Rodriguez","James Chen",
+      "Priya Patel","DeShawn Harris","Emma Martinez","Tyrese Brown"
+    ];
+
+    function showPanel(event,id){
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      document.getElementById('panel-'+id).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function badgeClass(v){
+      if(v==="High Risk" || v==="Review") return "badge-danger";
+      if(v==="Moderate" || v==="Monitor") return "badge-warn";
+      return "badge-ok";
+    }
+
+    function formatNumber(n){
+      return new Intl.NumberFormat('en-US').format(n);
+    }
+
+    async function loadDashboard(){
+      const res = await fetch('/api/dashboard-data');
+      const data = await res.json();
+      renderDashboard(data);
+    }
+
+    function renderDashboard(data){
+      document.getElementById('districtAttendance').textContent = `${data.summary.district_attendance}%`;
+      document.getElementById('atRiskSchools').textContent = data.summary.at_risk_schools;
+      document.getElementById('totalStudents').textContent = formatNumber(data.summary.total_students);
+      document.getElementById('absentToday').textContent = formatNumber(data.summary.absent_today);
+      document.getElementById('chronicAbsent').textContent = `${data.summary.chronic_absent_pct}%`;
+      document.getElementById('asOfLabel').textContent = data.as_of;
+
+      document.getElementById('schoolTable').innerHTML = data.schools.map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${formatNumber(s.enrollment)}</td>
+          <td>${formatNumber(s.present)}</td>
+          <td>${s.rate}%</td>
+          <td><span class="badge ${badgeClass(s.risk)}">${s.risk}</span></td>
+          <td><span class="badge ${badgeClass(s.status)}">${s.status}</span></td>
+        </tr>
+      `).join('');
+
+      drawTrendChart(data.schools);
+      renderRiskSchoolList(data.schools);
+
+      const critical = data.schools.filter(s => s.rate < 80);
+      const alert = document.getElementById('topAlert');
+      if(critical.length){
+        alert.style.display = 'block';
+        alert.textContent = `${critical[0].name} is below the 80% critical threshold and requires immediate district review.`;
+      }else{
+        alert.style.display = 'none';
+      }
+    }
+
+    function drawTrendChart(schools){
+      const labels = ['Apr 10','Apr 11','Apr 12','Apr 13','Apr 14','Apr 15','Apr 16'];
+      const data = labels.map((_,i)=>{
+        const total = schools.reduce((sum,s)=>sum+s.enrollment,0);
+        const weighted = schools.reduce((sum,s)=>sum+(s.trend ? s.trend[i] : s.rate)*s.enrollment,0);
+        return +(weighted/total).toFixed(1);
+      });
+
+      if(trendChart) trendChart.destroy();
+      trendChart = new Chart(document.getElementById('trendChart'), {
+        type:'line',
+        data:{
+          labels,
+          datasets:[
+            {
+              label:'District Attendance',
+              data,
+              borderColor:'#2563eb',
+              backgroundColor:'rgba(37,99,235,.08)',
+              fill:true,
+              tension:.3,
+              pointRadius:4,
+              borderWidth:3
+            },
+            {
+              label:'85% Threshold',
+              data:labels.map(()=>85),
+              borderColor:'#dc2626',
+              borderDash:[6,6],
+              pointRadius:0,
+              borderWidth:2
+            }
+          ]
+        },
+        options:{
+          maintainAspectRatio:false,
+          plugins:{legend:{position:'bottom'}},
+          scales:{y:{min:75,max:100,ticks:{callback:v=>v+'%'}}}
+        }
+      });
+    }
+
+    function renderRiskSchoolList(schools){
+      const sorted = [...schools].sort((a,b)=>a.rate-b.rate);
+      document.getElementById('riskSchoolList').innerHTML = sorted.map(s=>{
+        const barColor = s.rate < 80 ? '#dc2626' : s.rate < 85 ? '#f59e0b' : '#16a34a';
+        return `
+          <div style="padding:12px 0; border-bottom:1px solid #e5e7eb;">
+            <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+              <div>
+                <div style="font-weight:800">${s.name}</div>
+                <div class="risk-bar-wrap"><div class="risk-bar" style="width:${s.rate}%; background:${barColor};"></div></div>
+                <div class="mini-note">${s.rate}%</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge ${badgeClass(s.risk)}">${s.risk}</span>
+                <div class="mini-note">${formatNumber(s.enrollment)} enrolled</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildAttendanceRoster(){
+      document.getElementById('attendanceRoster').innerHTML = rosterStudents.map((name, i) => `
+        <tr>
+          <td><input type="checkbox" checked></td>
+          <td>${name}</td>
+          <td>SB-${10291 + i*10}</td>
+          <td>
+            <select id="status-${i}">
+              <option selected>Present</option>
+              <option>Absent</option>
+              <option>Tardy</option>
+            </select>
+          </td>
+          <td><input type="text" placeholder="Optional note"></td>
+        </tr>
+      `).join('');
+    }
+
+    function markAll(value){
+      document.querySelectorAll('[id^="status-"]').forEach(el => el.value = value);
+    }
+
+    async function saveAttendance(){
+      const rows = [];
+      const school = document.getElementById('att-school').value;
+      const date = document.getElementById('att-date').value;
+      const noteInputs = document.querySelectorAll('#attendanceRoster input[type="text"]');
+
+      document.querySelectorAll('[id^="status-"]').forEach((el, i) => {
+        rows.push({
+          student: rosterStudents[i],
+          status: el.value,
+          note: noteInputs[i] ? noteInputs[i].value : ''
+        });
+      });
+
+      const res = await fetch('/api/save-attendance', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ school, date, rows })
+      });
+
+      const data = await res.json();
+      document.getElementById('classAI').textContent = data.message || 'Attendance saved successfully.';
+      await loadSavedAttendance();
+    }
+
+    async function loadSavedAttendance(){
+      const school = document.getElementById('att-school').value;
+      const date = document.getElementById('att-date').value;
+
+      try{
+        const res = await fetch(`/api/attendance-records?school=${encodeURIComponent(school)}&date=${encodeURIComponent(date)}`);
+        const data = await res.json();
+
+        if (!data.records || !data.records.length) {
+          document.getElementById('classAI').textContent = `No saved attendance found for ${school} on ${date}.`;
+          return;
+        }
+
+        const latestByStudent = {};
+        data.records.forEach(record => { latestByStudent[record.student] = record; });
+
+        const noteInputs = document.querySelectorAll('#attendanceRoster input[type="text"]');
+        document.querySelectorAll('[id^="status-"]').forEach((el, i) => {
+          const student = rosterStudents[i];
+          if (latestByStudent[student]) {
+            el.value = latestByStudent[student].status || 'Present';
+            if (noteInputs[i]) noteInputs[i].value = latestByStudent[student].note || '';
+          }
+        });
+
+        document.getElementById('classAI').textContent = `Loaded ${data.count} saved attendance record(s) for ${school} on ${date}.`;
+      }catch(e){
+        console.error(e);
+      }
+    }
+
+    function exportAttendance(){
+      const school = document.getElementById('att-school').value;
+      const date = document.getElementById('att-date').value;
+      window.open(`/api/export-attendance?school=${encodeURIComponent(school)}&date=${encodeURIComponent(date)}`, '_blank');
+    }
+
+    async function analyzeClass(){
+      const box = document.getElementById('classAI');
+      box.textContent = 'Analyzing classroom...';
+
+      try{
+        const res = await fetch('/api/chat', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({message:'Analyze this classroom attendance and suggest next steps.', history:[]})
+        });
+        const data = await res.json();
+        box.textContent = data.answer || 'No response received.';
+      }catch(e){
+        box.textContent = 'Error reaching AI. Please try again.';
+      }
+    }
+
+    function buildCalendar(){
+      const grid = document.getElementById('calendarGrid');
+      const headers = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+      let html = headers.map(h => `<div class="day-header">${h}</div>`).join('');
+      const pattern = [
+        'no-school','no-school','present','present','present','present','no-school',
+        'no-school','no-school','present','absent','tardy','present','no-school',
+        'no-school','no-school','present','present','present','present','no-school',
+        'no-school','no-school','absent','absent','present','tardy','no-school',
+        'no-school','no-school','present','present','no-school','',''
+      ];
+      pattern.forEach((cls, idx) => {
+        const day = idx - 1;
+        html += `<div class="day-box ${cls}">${cls && cls !== 'no-school' && day > 0 ? day : ''}</div>`;
+      });
+      grid.innerHTML = html;
+    }
+
+    function renderStudents(list){
+      document.getElementById('studentList').innerHTML = list.map(s=>`
+        <tr>
+          <td><div style="font-weight:800">${s.name}</div><div class="mini-note">${s.id}</div></td>
+          <td>${s.school}</td>
+          <td>${s.rate}%</td>
+          <td>${s.absences} days</td>
+          <td>${s.trend}</td>
+          <td><span class="badge ${badgeClass(s.risk)}">${s.risk}</span></td>
+          <td><button class="action-btn secondary" style="padding:8px 12px;" onclick="jumpToAttendance('${s.name}')">View ↗</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function filterStudents(){
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const school = document.getElementById('schoolFilter').value;
+      const risk = document.getElementById('riskFilter').value;
+
+      const filtered = fallbackStudents.filter(s => {
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+        const matchSchool = !school || s.school === school;
+        const matchRisk = !risk || s.risk === risk;
+        return matchQ && matchSchool && matchRisk;
+      });
+
+      renderStudents(filtered);
+    }
+
+    function jumpToAttendance(name){
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      document.getElementById('panel-attendance').classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.nav button')[1].classList.add('active');
+      document.getElementById('calendarStudent').value = name;
+    }
+
+    async function runRiskForecast(){
+      const narrative = document.getElementById('riskNarrative');
+      narrative.textContent = 'Generating forecast...';
+
+      try{
+        const res = await fetch('/api/risk-forecast');
+        const data = await res.json();
+
+        narrative.textContent = data.narrative;
+
+        document.getElementById('forecastSummary').innerHTML = `
+          <div class="forecast-card"><div class="label">Highest Risk School</div><div class="value">${data.summary_cards.highest_risk_school}</div></div>
+          <div class="forecast-card"><div class="label">Projected Funding Risk</div><div class="value">$${formatNumber(data.summary_cards.estimated_total_funding_risk)}</div></div>
+          <div class="forecast-card"><div class="label">Projected Below 85%</div><div class="value">${data.summary_cards.schools_below_85_projected}</div></div>
+          <div class="forecast-card"><div class="label">Projected Below 80%</div><div class="value">${data.summary_cards.schools_below_80_projected}</div></div>
+        `;
+
+        document.getElementById('forecastSchoolCards').innerHTML = data.school_series.map(s=>`
+          <div class="forecast-school">
+            <h4>${s.name}</h4>
+            <div><span class="badge ${s.scenario === 'Critical' ? 'badge-danger' : 'badge-warn'}">${s.scenario}</span></div>
+            <p><strong>Current:</strong> ${s.current_rate}%</p>
+            <p><strong>Projection:</strong> ${s.weekly_forecast[s.weekly_forecast.length-1]}% by ${data.weeks[data.weeks.length-1]}</p>
+            <p><strong>Funding risk:</strong> $${formatNumber(s.estimated_funding_risk)}</p>
+            <p><strong>Forecast:</strong> ${s.forecast_text}</p>
+            <p><strong>Action:</strong> ${s.recommended_action}</p>
+          </div>
+        `).join('');
+
+        if(riskForecastChart) riskForecastChart.destroy();
+        riskForecastChart = new Chart(document.getElementById('riskForecastChart'), {
+          type:'line',
+          data:{
+            labels:data.weeks,
+            datasets:data.school_series.map(s=>({
+              label:s.name,
+              data:s.weekly_forecast,
+              borderWidth:3,
+              tension:.25
+            })).concat([
+              {label:'85% threshold', data:data.weeks.map(()=>85), borderDash:[6,6], pointRadius:0, borderWidth:2},
+              {label:'80% threshold', data:data.weeks.map(()=>80), borderDash:[6,6], pointRadius:0, borderWidth:2}
+            ])
+          },
+          options:{
+            maintainAspectRatio:false,
+            plugins:{legend:{position:'bottom'}},
+            scales:{y:{min:75,max:100,ticks:{callback:v=>v+'%'}}}
+          }
+        });
+      }catch(e){
+        narrative.textContent = 'Could not generate forecast right now.';
+      }
+    }
+
+    function presetAI(text){
+      document.getElementById('aiQuestion').value = text;
+    }
+
+    async function askAI(){
+      const q = document.getElementById('aiQuestion').value.trim();
+      if(!q) return;
+      const box = document.getElementById('aiResponse');
+      box.textContent = 'Thinking...';
+
+      try{
+        const res = await fetch('/api/chat', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({message:q, history:[]})
+        });
+        const data = await res.json();
+        box.textContent = data.answer || 'No response received.';
+      }catch(e){
+        box.textContent = 'Error reaching AI. Please try again.';
+      }
+    }
+
+    buildAttendanceRoster();
+    buildCalendar();
+    renderStudents(fallbackStudents);
+    loadDashboard();
+    runRiskForecast();
+  </script>
+</body>
+</html>
+'''
